@@ -123,7 +123,13 @@ git clone https://github.com/pushpa-raj-dangi/Ng17Dotnet8RoleBaseAuthJWT.git
 
 ``` bash
 cd Ng17Dotnet8RoleBaseAuthJWT/API/
+dotnet user-secrets set "JWTSetting:securityKey" "<at least 32 random characters>"
 dotnet watch run
+```
+The first run creates the database and the `User` and `Admin` roles. New accounts always get the `User` role. To make the first admin, register an account, then restart the API with its email:
+
+``` bash
+dotnet run --AdminEmail=you@example.com
 ```
 ## Run Client Application
 ``` bash

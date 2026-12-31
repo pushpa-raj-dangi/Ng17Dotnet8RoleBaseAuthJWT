@@ -11,6 +11,12 @@ var builder = WebApplication.CreateBuilder(args);
 
 var JWTSetting = builder.Configuration.GetSection("JWTSetting");
 
+if (string.IsNullOrEmpty(JWTSetting["securityKey"]))
+{
+    throw new InvalidOperationException(
+        "JWTSetting:securityKey is missing. Set it with: dotnet user-secrets set \"JWTSetting:securityKey\" \"<at least 32 random characters>\"");
+}
+
 // Add services to the container.
 builder.Services.AddDbContext<AppDbContext>(opt=>opt.UseSqlite("Data Source=auth.db"));
 
@@ -92,4 +98,33 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+await SeedAsync(app);
+
 app.Run();
+
+// Creates the database and roles, and makes AdminEmail the first admin.
+static async Task SeedAsync(WebApplication app)
+{
+    using var scope = app.Services.CreateScope();
+    var services = scope.ServiceProvider;
+    await services.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+
+    var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+    foreach (var role in new[] { "User", "Admin" })
+    {
+        if (!await roleManager.RoleExistsAsync(role))
+        {
+            await roleManager.CreateAsync(new IdentityRole(role));
+        }
+    }
+
+    var adminEmail = app.Configuration["AdminEmail"];
+    if (string.IsNullOrEmpty(adminEmail)) return;
+
+    var userManager = services.GetRequiredService<UserManager<AppUser>>();
+    var user = await userManager.FindByEmailAsync(adminEmail);
+    if (user is not null && !await userManager.IsInRoleAsync(user, "Admin"))
+    {
+        await userManager.AddToRoleAsync(user, "Admin");
+    }
+}
