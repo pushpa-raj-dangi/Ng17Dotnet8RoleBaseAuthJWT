@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <UserSecretsId>ng17-dotnet8-role-base-auth-jwt</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
