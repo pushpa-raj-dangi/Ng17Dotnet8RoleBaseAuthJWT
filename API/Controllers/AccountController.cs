@@ -58,14 +58,8 @@ namespace API.Controllers
                 return BadRequest(result.Errors);
             }
             
-            if(registerDto.Roles is null){
-                    await _userManager.AddToRoleAsync(user,"User");
-            }else{
-                foreach(var role in registerDto.Roles)
-                {
-                    await _userManager.AddToRoleAsync(user,role);
-                }
-            }
+            // The server picks the role. An admin can assign others in RolesController.
+            await _userManager.AddToRoleAsync(user,"User");
     
 
         return Ok(new AuthResponseDto{

@@ -27,17 +27,6 @@
     </mat-form-field>
 
     <mat-form-field appearance="fill" class="w-full">
-      <mat-label>Roles</mat-label>
-      <mat-select formControlName="roles" multiple>
-        @for (item of roles$ | async; track item) {
-        <mat-option [value]="item.name">{{item.name}}</mat-option>
-        }
-
-      </mat-select>
-      <mat-icon matPrefix>groups</mat-icon>
-    </mat-form-field>
-
-    <mat-form-field appearance="fill" class="w-full">
       <mat-label> Password</mat-label>
       <input matInput formControlName="password" type="{{passwordHide ? 'password':'text'}}" placeholder="Password">
       <mat-icon matPrefix>lock</mat-icon>
