@@ -8,12 +8,8 @@ import {
 } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
-import { RoleService } from '../../services/role.service';
-import { Observable, reduce } from 'rxjs';
-import { Role } from '../../interfaces/role';
-import { AsyncPipe, CommonModule } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -26,20 +22,16 @@ import { ValidationError } from '../../interfaces/validation-error';
     MatInputModule,
     ReactiveFormsModule,
     RouterLink,
-    MatSelectModule,
     MatIconModule,
     MatSnackBarModule,
-    AsyncPipe,
     CommonModule,
   ],
   templateUrl: './register.component.html',
   styleUrl: './register.component.css',
 })
 export class RegisterComponent implements OnInit {
-  roleService = inject(RoleService);
   authService = inject(AuthService);
   matSnackbar = inject(MatSnackBar);
-  roles$!: Observable<Role[]>;
   fb = inject(FormBuilder);
   registerForm!: FormGroup;
   router = inject(Router);
@@ -48,17 +40,7 @@ export class RegisterComponent implements OnInit {
   errors!: ValidationError[];
 
   register() {
-    const roles = this.registerForm.get('roles')?.value || [];
-
-    const registrationData = {
-      ...this.registerForm.value,
-      roles: roles,
-    };
-
-    console.log(this.registerForm.value);
-    console.log(registrationData);
-    console.log(roles);
-    this.authService.register(registrationData).subscribe({
+    this.authService.register(this.registerForm.value).subscribe({
       next: (response) => {
         console.log(response);
 
@@ -87,15 +69,12 @@ export class RegisterComponent implements OnInit {
         email: ['', [Validators.required, Validators.email]],
         password: ['', [Validators.required]],
         fullName: ['', Validators.required],
-        roles: [''],
         confirmPassword: ['', Validators.required],
       },
       {
         validator: this.passwordMatchValidator,
       }
     );
-
-    this.roles$ = this.roleService.getRoles();
   }
 
   private passwordMatchValidator(
